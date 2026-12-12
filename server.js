@@ -1,6 +1,13 @@
+import http from "node:http";
 import { WebSocketServer } from "ws";
 
-const wss = new WebSocketServer({ port: Number(process.env.PORT || 8080) });
+const port = Number(process.env.PORT || 8080);
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("ok");
+});
+
+const wss = new WebSocketServer({ server });
 const rooms = new Map();
 
 wss.on("connection", (ws, req) => {
@@ -20,3 +27,5 @@ wss.on("connection", (ws, req) => {
     if (peers.size === 0) rooms.delete(room);
   });
 });
+
+server.listen(port, "0.0.0.0");
